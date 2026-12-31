@@ -1,0 +1,109 @@
+# Builds the app and runs its tests on each push to main and each pull request. release.yml calls it for a tag v*.
+# What release.yml needs from here: the artifact "package" (one .vbf, and the .conf files of the app) and the check of the tag.
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:                                                  # APP: the tests of this app. One job for each part that takes long on 4 cores
+    name: stories (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    env:
+      QT_SELECT: qt5                                     # for qtchooser: qmltestrunner and qmllint of Qt 5
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: NordJar, films: "" }
+          - { name: Rulla, films: "1" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ihu-tools
+            ~/.cache/zig
+          key: tools-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+      - name: Qt 5 test tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends qtchooser qtdeclarative5-dev-tools qml-module-qttest qml-module-qtquick2 qml-module-qtquick-window2
+      - name: Tools
+        run: ci/tools.sh >> "$GITHUB_ENV"
+      - name: Stories in the emulator
+        env:
+          JOBS: 4
+          FILMS: ${{ matrix.films }}
+        run: |
+          "$PYTHON" build.py package --fake            # both: the story two_apps needs the other one
+          "$PYTHON" build.py --films package --fake
+          "$PYTHON" tests/run.py
+  checks:                                                # APP: the small tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ihu-tools
+            ~/.cache/zig
+          key: tools-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+      - name: Wine for the bench of the video plane (32 bit)
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends wine wine32:i386
+      - name: Tools
+        run: ci/tools.sh >> "$GITHUB_ENV"
+      - name: Tests without the emulator
+        run: |
+          mkdir -p build
+          cc -O1 -Wall -o build/late_test tests/late_test.c && build/late_test
+          cc -Wall -o build/directions_test tests/directions_test.c core/directions.c && build/directions_test
+          cc -Wall -o build/settings_test tests/settings_test.c core/settings.c core/util.c && build/settings_test
+          "$PYTHON" tests/index_test.py
+          "$PYTHON" tests/phone_test.py
+      - name: Bench of the video plane
+        run: '"$PYTHON" tests/graph30/run.py'
+  package:                                               # APP: the package for the car
+    needs: [test, checks]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag is the version
+        if: github.ref_type == 'tag'
+        run: grep -qE "^VersionName *= *${GITHUB_REF_NAME#v}( |;|$)" app.conf
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ihu-tools
+            ~/.cache/zig
+          key: tools-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+      - name: Tools
+        run: ci/tools.sh >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          "$PYTHON" build.py car
+          "$PYTHON" build.py --films car
+          mkdir package
+          cp build/car/*.vbf build/car/*-symbols.zip app.conf package/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: package
+          if-no-files-found: error
+          retention-days: 14
