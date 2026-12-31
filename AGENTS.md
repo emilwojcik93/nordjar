@@ -20,7 +20,6 @@ NordJar is a display of an Android phone for the IHU 3.0 head unit: Windows CE 7
 | `tools/phone.py` | stand-in for the phone |
 | `tests/` | stories in an ARM emulator (`emulate.py`), C tests, `graph30/`, `qml/` |
 | `docs/PROTOCOL.md` | the contract with the phone. This copy leads |
-| `openspec/specs/` | what the app does now |
 
 ## Commands
 
