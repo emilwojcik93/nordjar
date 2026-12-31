@@ -54,3 +54,12 @@ The commands for build and test are in `README.md`. `.github/workflows/build.yml
 - Never write an address, a token or a text of the phone into a log. Other apps read the log folder. Only `metrics()` in `src/screen.c` writes METRICS; a new key needs its name there.
 - An old phone app must work with a new car app, and the other way round.
 - Do not copy code of Homebrew (`aaayd/SPAppstore`). Its licence does not permit it.
+
+## Method
+
+- Make small steps, with one check for each. Write the test first where possible, see it fail, then see it pass.
+- Think first and state each assumption. Write the least code. Change only what is necessary.
+- For large work, give the parts to agents with roles (search, build, break, review). Two agents never write to the same files.
+- An agent that did not write the code reviews it.
+- Write all text in English in the style of ASD-STE100: short sentences, active voice, one term for one thing.
+- Use skills and MCP servers where they help.
