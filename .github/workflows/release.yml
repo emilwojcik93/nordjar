@@ -32,6 +32,7 @@ jobs:
       - name: Release with the package, its checksum and the changes of this version
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           v=${GITHUB_REF_NAME#v}
           awk -v v="$v" '/^## /{p = ($2 == v || $2 == "v" v || $2 == "[" v "]"); next} p' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
