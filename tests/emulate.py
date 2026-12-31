@@ -41,6 +41,9 @@ STUBS, HEAP, HEAP_SIZE, STACKS, STACK, BACK = 0x70000000, 0x20000000, 0x10000000
 R = [UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3]
 NEVER = float("inf")
 SECONDS = 8
+# An address of this process alone. Stories run at the same time, and one that has closed its phone still calls the old port: on a shared address
+# that call can reach the phone of another story.
+HERE_ONLY = "127.%d.%d.%d" % (os.getpid() >> 15 & 127, os.getpid() >> 7 & 255, 1 + (os.getpid() & 127))
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(DATA)
@@ -427,7 +430,7 @@ def on_call(_uc, at, _size, _):
         if (6, port) not in Net.permits: Net.error = 10013
         else:
             if Net.tcp_form is not None and Net.tcp_form not in Net.registered: Net.error = 10013; uc.reg_write(R[0], r); return
-            try: Net.socks[arg(0)].connect(("127.0.0.1", Net.ports.get(port, port))); Net.error = 10035
+            try: Net.socks[arg(0)].connect((HERE_ONLY, Net.ports.get(port, port))); Net.error = 10035
             except OSError: Net.error = 10061
     elif n == "select":
         rd, wr, bad, tv = arg(1), arg(2), arg(3), arg(4); a = rd or wr; s = u32(a + 4); ms = u32(tv) * 1000 + u32(tv + 4) // 1000
@@ -691,7 +694,7 @@ def start(state=4, tested=True):
 class Phone:
     """a phone app that lets the car in. ready: what it says to HELLO; None: nothing"""
     def __init__(self, ready=True, old=False):
-        l = socket.socket(); l.bind(("127.0.0.1", 0)); l.listen(4); Net.ports = {PORT: l.getsockname()[1]}; Net.phone = "10.0.0.1"
+        l = socket.socket(); l.bind((HERE_ONLY, 0)); l.listen(4); Net.ports = {PORT: l.getsockname()[1]}; Net.phone = "10.0.0.1"
         self.got, self.conns, self.ready, self.mute, self.number, self.ended = [], [], ready, False, 0, set()
         self.l = l
         threading.Thread(target=self.serve, daemon=True).start()
