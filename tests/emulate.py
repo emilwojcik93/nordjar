@@ -30,7 +30,7 @@ BUILD = os.path.join(HERE, "build-fake-films" if FILMS else "build-fake")
 NAME, ID, PORT, ASK = ("Rulla", "0x000000f8", 47810, "Choose a film on the phone") if FILMS else ("NordJar", "0x000000f3", 47800, "Start a game on the phone")
 PKG = os.path.join(BUILD, "pkg")
 CPU = os.environ.get("CPU") or "A9"
-OUT = os.path.join(HERE, "build", "emulate", CPU + ("-films-" if FILMS else "-") + STORY)
+OUT = os.path.join(HERE, "build", "emulate", CPU + ("-films-" if FILMS else "-") + STORY + os.environ.get("BESIDE", ""))      # BESIDE: the same story can run at the same time by itself
 CATEGORY = int(re.search(r"ApplicationCategory\s*=\s*(\d)", open(os.path.join(PKG, "ManifestFile.ini"), encoding="utf-16").read()).group(1))      # the unit tells the app its own
 UNIT = os.path.join(OUT, "unit")
 MANIFEST = open(os.path.join(PKG, "ManifestFile.ini"), encoding="utf-16").read()
@@ -1579,7 +1579,7 @@ def story_two_apps():
     """the other package of this source was opened and lives on: this one reaches its phone all the same (build both with --fake)"""
     global WFP
     WFP = os.path.join(OUT, "wfp.txt")
-    r = subprocess.run([sys.executable, os.path.abspath(__file__), "hello"], capture_output=True, text=True, env=dict(os.environ, FILMS="" if FILMS else "1", WFP=WFP))
+    r = subprocess.run([sys.executable, os.path.abspath(__file__), "hello"], capture_output=True, text=True, env=dict(os.environ, FILMS="" if FILMS else "1", WFP=WFP, BESIDE="-beside"))
     held = open(WFP + ".new").read().split() if os.path.exists(WFP + ".new") else []
     check("the other package has run and has its rule", not r.returncode and held, (r.stdout[-600:], r.stderr[-600:]))
     open(WFP, "w").write("\n".join(held + [OLD_SUBLAYER]))
