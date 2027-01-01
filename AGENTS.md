@@ -37,7 +37,7 @@ The commands for build and test are in `README.md`. `.github/workflows/build.yml
 - A CANNOT must be about the size. A busy decoder or a covered screen is not a reason.
 - The camera takes the display and tells the app nothing. Watch `graph30_held()` and the picture state. The thread of the socket never waits for it: `stage_closing()`.
 - A request for the sound takes it from the app that has it. The car does not tell why it took the sound away. Never ask again on a timer.
-- A hidden app never ends itself. In a car the display then stood black for 30 s to 60 s.
+- The app never ends itself, hidden or on the screen. In a car the display then stood black or stopped. Only the car closes it.
 - The car is often switched off during a stream. `playing.txt` thus counts runs (`src/stage.c`).
 - `link_next` gives one message each turn. LOG goes only in a turn with no message.
 - The sound output takes two buffers of 10 ms at once. One finished buffer says nothing about a gap.

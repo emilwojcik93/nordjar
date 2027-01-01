@@ -1,5 +1,11 @@
 # Changes
 
+## 0.9.1 (Rulla 0.3.1)
+
+- The button "Close app" is gone. In a car the display stopped after an app had ended itself. Only the car closes the app now.
+- When another app has the sound, the page says how to get it back: open another app, then open this one again. Homebrew and Android Auto+ do not count.
+- Not tried in a car.
+
 ## 0.9.0 (Rulla 0.3.0)
 
 - The whole interface is in English.
