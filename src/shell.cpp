@@ -150,7 +150,6 @@ public:
   {
     if (!a || !a[1] || !a[2] || !a[3] || !a[4]) return;
     int what = ui_touch(*(int *)a[1], *(int *)a[2], *(int *)a[3], *(int *)a[4]);
-    if (what == DO_CLOSE) { LOG("[view] the person closes the app"); app_close = 1; }
     if (what == DO_FULL && sysui) { LOG("[view] full screen asked for"); sysui->requestFullScreenView(); }
     if (allowed && ui_dirty) view->quickWindow()->update();
   }
@@ -250,12 +249,6 @@ private:
   void onBeat()
   {
     health();
-    if (app_quit == 1) {                               /* the program ends: main.cpp does the rest */
-      app_quit = 2;
-      void (*quit)();
-      *(void **)&quit = dll_function(dll_load("Qt5Core.dll"), "?quit@QCoreApplication@@SAXXZ");
-      if (quit) quit(); else LOGE("[view] this Qt has no way to be closed");
-    }
     permit_beat();
     if (car_stops()) run_cut();
     if (hole_is != hole_want) { put("hole", hole_want); hole_is = hole_want; view->quickWindow()->update(); }

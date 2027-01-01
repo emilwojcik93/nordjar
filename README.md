@@ -62,9 +62,9 @@ Without a picture the app shows one page:
 The app can also ask **Is the car parked?**, with **Yes** and **No**. It asks this when the car does not tell its speed. After two runs that ended badly it asks **Last time the IHU or the app crashed with a picture on. Try again?**
 
 > [!CAUTION]
-> Some cars do not report their speed. In such a car, the answer **Yes** counts until you close the app. The picture does **not** go away when the car drives. Close the app before you drive.
+> Some cars do not report their speed. In such a car, the answer **Yes** counts until the car closes the app. The picture does **not** go away when the car drives. Before you drive, leave NordJar with the home button. To make NordJar ask again, open another app, then open NordJar again. Homebrew and Android Auto+ do not count.
 
-Leave the app with the home button. In a tile, the picture and the sound stop. If the car gives no sound, another app has it: press **Close app** and open NordJar again.
+Leave the app with the home button. In a tile, the picture and the sound stop. If the car gives no sound, another app has it: open another app, then open NordJar again. Homebrew and Android Auto+ do not count.
 
 ## Logs
 

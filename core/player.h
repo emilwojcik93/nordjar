@@ -23,6 +23,4 @@ void pl_marks(const u8 *text, u32 n);
 int pl_head(int tiny);                                 /* the rows of the title and what is with it */
 int pl_text_rows(int tiny);                            /* the rows that are kept for subtitles; 0: they are off */
 void pl_draw(rect area, rect film, int tiny, int refused, u32 now);   /* around the film: black, the glow, the controls */
-void pl_note(rect r, int tiny, int why);               /* there is no sound, see ui_refused: words and the button that closes the app */
-int pl_note_hit(int x, int y);                         /* 1: that button */
-void pl_no_note(void);
+void pl_note(rect r, int tiny, int why);               /* there is no sound, see ui_refused: words, and how the sound comes back */

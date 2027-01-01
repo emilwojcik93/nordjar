@@ -38,7 +38,7 @@ static u32 ends;                                       /* the time just after th
 static u32 heard_time, heard_at;                       /* what was heard at the tick heard_at; 0: nothing yet */
 static int flushed;                                    /* the next silence was asked for: it is no gap */
 static HANDLE wake;
-static volatile int wanted, ours, leaving;
+static volatile int wanted, ours;
 volatile int sound_lost;                               /* the car has given its sound to another app, or refuses it */
 int sound_mine(void) { return ours && !sound_lost; }
 
@@ -334,11 +334,6 @@ static DWORD sound_thread(void *unused)
     WaitForSingleObject(wake, 100);
     if (ours) had = 1;
     else if (had) { had = 0; LOG("[sound] another source has the sound, the car is told: %d", stopped(resources) & 0xFF); }      /* also when nothing plays */
-    if (leaving == 1 && !wanted) {                     /* also if it was never asked for: the car gave it with the start */
-      member give_back = resources ? qvi("?ReleaseAudioOutputEntertainment@QVICIFResourceStat@@QBA_NXZ") : 0;
-      LOG("[sound] the app ends, the car's sound is given back: %d; it was %s", give_back ? give_back(resources) & 0xFF : -1, ours ? "ours" : "not asked for, or another's");
-      had = ours = 0; leaving = 2;
-    }
     if (!wanted) { sound_state = SOUND_IDLE; refused = 0; continue; }
     /* Taken: it is not asked for again by itself, as asking takes it from whoever has it, and the car does not tell whether that is a call or a
      * source that the person chose. If the car gives it back by itself, it plays again. */
@@ -363,12 +358,6 @@ static DWORD sound_thread(void *unused)
   return 0;
 }
 
-void sound_leave(void)
-{
-  leaving = 1;
-  SetEvent(wake);
-  for (int i = 0; i < 100 && leaving == 1; i++) Sleep(10);
-}
 void sound_play(int on)
 {
   lock_in(&lk);

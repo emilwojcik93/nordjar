@@ -506,7 +506,7 @@ static int stream(link *l)
   second.gaps0 = sound_gaps;
   for (;;) {
     if (sound_lost) hidden_music = 0;
-    if (app_ending || app_close || unheard() || (!app_shown && !(hidden_music && !c.settled) &&      /* connected again while hidden: the phone has its say first */
+    if (app_ending || unheard() || (!app_shown && !(hidden_music && !c.settled) &&      /* connected again while hidden: the phone has its say first */
         !(c.first_ready && g_set.background && (sound_mine() || sound_lost)))) {      /* lost for a moment: the connection stays */ link_say(l, STOP, 0, 0); return ENDED; }
     stage_closing();                                   /* a picture that the camera held is let go here */
     before = GetTickCount() - now;                     /* how long this thread was away from the network */
@@ -587,17 +587,6 @@ static u32 where(void)                                 /* the phone's address: o
   return ip;
 }
 
-/* the person closes the app on its page: the picture, the decoder and the sound are let go first, then the window's thread quits (shell.cpp) */
-static void finish(void)
-{
-  LOG("[screen] the app ends: the person has closed it");
-  picture_off(); film_flush(); film_over(); sound_off();
-  for (u32 t = GetTickCount(); (stage_closing() || sound_state != SOUND_IDLE) && GetTickCount() - t < 65000; ) Sleep(20);
-  sound_leave();
-  app_quit = 1;
-  for (;;) Sleep(1000);
-}
-
 static void run(void *unused)
 {
   static link l;
@@ -611,7 +600,6 @@ static void run(void *unused)
   for (;;) {
     stage_closing();
     while (app_ending) Sleep(1000);                    /* the program ends: no new connection */
-    if (app_close) finish();
     if (sound_lost || app_shown) hidden_music = 0;
     if ((!app_shown || (ui_small() && !had_film)) && !hidden_music) { Sleep(100); continue; }
     u32 ip = wire_load() ? where() : 0;

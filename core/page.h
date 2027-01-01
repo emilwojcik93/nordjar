@@ -5,7 +5,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-enum { DO_NOTHING, DO_FULL, DO_YES, DO_NO, DO_CLOSE };
+enum { DO_NOTHING, DO_FULL, DO_YES, DO_NO };
 /* MEDIA of the phone, and what goes back as COMMAND */
 /* speed: 100 is normal. subtitles: 0 none, 1 off, 2 on. like: -1, nobody is signed in. subtitles -1: the phone has not said */
 typedef struct { char title[256], author[256]; int playing, loading, live, next, previous, speed, subtitles, like; u32 position, duration; } media;

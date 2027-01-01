@@ -288,11 +288,11 @@ Nobody logs `title`, `author`, the text of a subtitle or of a chapter, in the ca
 
 ### The sound of the car
 
-The car gives its sound to the app that starts, and refuses an app that has lost it. A hidden app never ends itself: in a car the display stood still, black, for 30 s to 60 s each time after a hidden app had done so, and Android Auto+ did not get the sound. So:
+The car gives its sound to the app that starts, and refuses an app that has lost it. A hidden app never ends itself, and an app on the screen does not end itself either. In a car the display stood still, black, for 30 s to 60 s each time after a hidden app had done so, and Android Auto+ did not get the sound. So:
 
 - The tile is hidden and another app has had the sound for 8 s without a break: the app closes the connection and waits. A prompt of the navigation takes 2 to 4 s. While SETTINGS `call` is 1, and 10 s after it, the connection stays. With `background` 1 the connection stays in this time, and the sound goes on when the car gives it back.
 - An Android Auto+ that runs already does not get the sound for its music while this app runs. The person closes Android Auto+ and opens it again: the app that was opened last gets the sound.
-- The tile is on the screen and is refused: the page says so and has one button, "Close app"; the person then opens it again. The film goes on without sound. An output that cannot be opened has other words.
+- The tile is on the screen and is refused: the page says so. The person opens another app, then opens this app again. Homebrew and Android Auto+ do not count. The film goes on without sound. An output that cannot be opened has other words.
 
 ### LOG
 

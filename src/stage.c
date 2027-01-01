@@ -8,7 +8,7 @@
 #include "../core/settings.h"
 #include "stage.h"
 
-volatile int hole_want, hole_is, app_shown, app_close, app_quit, app_ending, hidden_music;
+volatile int hole_want, hole_is, app_shown, app_ending, hidden_music;
 static volatile int pictures, cut;
 static u32 closing;                                    /* when stage_close found the picture held; 0: nothing waits to be closed */
 

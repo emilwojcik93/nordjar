@@ -14,7 +14,7 @@ static int on, shown, hidden_shows;
 static u32 touched;
 static u32 base, base_at, waits;                       /* what was seen at base_at; what waits in the car */
 static int local;                                      /* base is the car's own, the phone has not answered yet */
-static rect hit[HITS], bar, note_button, film_is;
+static rect hit[HITS], bar, film_is;
 static struct { int down, id, x, y, side; u32 at, to; } finger;      /* side: -1 back, 1 on, if this finger winds when it stays */
 static struct { int what, side, others; u32 at, told; } key;         /* the button of the car that is down */
 static struct { int on; u32 at, to; } wind;                          /* the film is wound: where it is by now */
@@ -362,23 +362,18 @@ static void glow_part(rect p, int nx, int ny, rect area, rect film, float most)
     if (c[0] | c[1] | c[2] | c[3]) d_shade(x, y, w, h, c);
   }
 }
-void pl_no_note(void) { note_button = (rect){ 0, 0, 0, 0 }; }
 void pl_note(rect r, int tiny, int why)
 {
-  float high = 56;
-  note_button = (rect){ r.x + 60, r.y + r.h - high - 8, r.w - 120, high };
   const char *first = why == 2 ? "Could not open the sound output." : "No car sound: another app has it.";
   centred(tiny ? SMALL : NORMAL, r.x + r.w / 2, r.y + (tiny ? 24 : 28), first, r.w - 24, INK);
-  centred(SMALL, r.x + r.w / 2, r.y + (tiny ? 48 : 58), "Close this app and open it again.", r.w - 24, DIM);
-  d_box(note_button.x, note_button.y, note_button.w, note_button.h, 12, ACCENT, 1);
-  centred(NORMAL, r.x + r.w / 2, note_button.y + high / 2 + 9, "Close app", note_button.w - 20, INK);
+  centred(SMALL, r.x + r.w / 2, r.y + (tiny ? 48 : 58), "Open another app, then open this one again.", r.w - 24, DIM);
+  centred(SMALL, r.x + r.w / 2, r.y + (tiny ? 72 : 86), "Homebrew and Android Auto+ do not count.", r.w - 24, DIM);
 }
-int pl_note_hit(int x, int y) { return inside(note_button, x, y); }
 
 void pl_draw(rect area, rect film, int tiny, int refused, u32 now)
 {
   float x = area.x, y = area.y, w = area.w, h = area.h, cx = x + w / 2, foot_at = film.y + film.h;
-  memset(hit, 0, sizeof hit); bar = (rect){ 0, 0, 0, 0 }; film_is = film; pl_no_note();
+  memset(hit, 0, sizeof hit); bar = (rect){ 0, 0, 0, 0 }; film_is = film;
   d_box(x, y, w, film.y - y, 0, 0, 1);
   d_box(x, film.y, film.x - x, film.h, 0, 0, 1);
   d_box(film.x + film.w, film.y, x + w - film.x - film.w, film.h, 0, 0, 1);

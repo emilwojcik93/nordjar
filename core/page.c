@@ -118,12 +118,10 @@ int ui_touch(int kind, int id, int x, int y)
   for (int i = 0; i < FINGERS; i++) if (finger[i].used && finger[i].id == id) f = i;
   if (stage_h && pl_on()) {                            /* a film of the car's player: every finger is for the controls */
     static int one = -1;                               /* the first finger only */
-    if (kind == 1 && !back && pl_note_hit(x, y)) { what = DO_CLOSE; one = -1; pl_let_go(); }
-    else if (!kind && one < 0) { one = id; pl_touch(0, x, y, tiny, os_ticks()); }
+    if (!kind && one < 0) { one = id; pl_touch(0, x, y, tiny, os_ticks()); }
     else if (id == one) { what = pl_touch(kind, x, y, tiny, os_ticks()); if (kind == 1) one = -1; }
     else if (!kind) { one = id; pl_touch(0, x, y, tiny, os_ticks()); }      /* the other one's end was not told */
   } else if (stage_h && !tiny) {                       /* a picture: fingers on it are the phone's, if it wants them. No menu */
-    if (kind == 1 && !back && f < 0 && pl_note_hit(x, y)) what = DO_CLOSE;
     if (!kind && f < 0 && touching && x >= ax + stage_x && x < ax + stage_x + stage_w && y >= ay + stage_y && y < ay + stage_y + stage_h)
       for (int i = 0; i < FINGERS; i++) if (!finger[i].used) { f = i; finger[i].used = 1; finger[i].id = id; stream_at(x, y, &finger[i].x, &finger[i].y); put(0, i); break; }
     if (kind && f >= 0) {
@@ -132,8 +130,7 @@ int ui_touch(int kind, int id, int x, int y)
       if (kind == 1) finger[f].used = 0;
     }
   } else if (kind == 1 && !back) {                     /* a button is pressed where the finger comes up */
-    if (pl_note_hit(x, y)) what = DO_CLOSE;
-    else if (tiny) { if (inside(full, x, y)) what = DO_FULL; }
+    if (tiny) { if (inside(full, x, y)) what = DO_FULL; }
     else if (question[0]) { if (inside(yes, x, y)) answer = what = DO_YES; else if (inside(no, x, y)) answer = what = DO_NO; }
   }
   os_unlock(LOCK_UI);
@@ -176,7 +173,6 @@ int ui_frame(u32 ticks, rect *film)
   d_clip((rect){ 0, 0, 768, 1024 });
   float x = (float)ax, y = (float)ay, w = (float)aw, h = (float)ah, in = w - 2 * EDGE;
   yes = no = full = (rect){ 0, 0, 0, 0 };
-  pl_no_note();
   if (stage_h && pl_on()) {                            /* a film of the car's player */
     rect area = { x, y, w, h }, at = { x + (float)stage_x, y + (float)stage_y, (float)stage_w, (float)stage_h };
     pl_draw(area, at, tiny, refused, os_ticks());

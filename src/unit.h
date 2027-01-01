@@ -43,7 +43,6 @@ void *qvi(const char *name);                           /* a function of QtVictor
 void sound_start(void);
 void sound_play(int on);                               /* 1: ask the car for its sound and play what is put; 0: stop, and what waits is dropped */
 void sound_put(const short *s, int frames, int channels, u32 time);      /* 48000 Hz, 1 to 8 channels as docs/PROTOCOL.md has them; time: of the first sample, ms */
-void sound_leave(void);                                /* the person closes the app: the car is told that it can have its sound back. After sound_play(0) */
 u32 sound_waiting(void);                               /* ms */
 extern volatile u32 sound_gaps;                        /* counts up: nothing of ours was left to play */
 extern volatile int sound_channels, sound_ac3;         /* what the output accepts: 2, 6 or 8 (0 not asked yet); an AC-3 bit stream */
@@ -77,8 +76,6 @@ int permit_ask(const char *url);                       /* "https://host:port/"; 
 /* ---- the picture on the unit's video plane behind the window, see stage.c and graph30.c ---- */
 extern volatile int hole_want, hole_is;                /* the window is see-through; answered by shell.cpp */
 extern volatile int app_shown;                         /* the app is on the screen. shell.cpp sets it */
-extern volatile int app_close;                         /* the button of the page that closes the app. shell.cpp sets it */
-extern volatile int app_quit;                          /* the thread of the connection has let go of everything: shell.cpp ends the program */
 extern volatile int app_ending;                         /* the event loop is over, main.cpp: the connection is closed at once, and nothing else */
 extern volatile int hidden_music;                       /* screen.c: the link broke under hidden music, and it is connected again: run_stop must not say stop */
 

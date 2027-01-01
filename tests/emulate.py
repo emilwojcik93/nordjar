@@ -1781,11 +1781,6 @@ def story_player_film():
     f.play(1500); check("then it is there", shades(), len(shades()))
 
 
-def gone(p):
-    """the program has ended, and has let go of everything first"""
-    return until(lambda: Car.exited is not None, 15000)
-
-
 def story_player_background():
     """background=1: the tile is hidden, the picture goes, the sound goes on"""
     p = film_on(); p.settings(background=1); p.audio(1000); n = len(p.of(8)); c = len(p.conns); place(2)
@@ -1795,7 +1790,7 @@ def story_player_background():
     n = len(p.of(7)); place(4); check("back: the picture again", p.wait(lambda: len(p.of(7)) > n, 4000), [t for t, _ in p.got][-9:]); p.number = 0; p.frames(12); check("is up", shown() is not None)
     place(2); p.audio(500); t = now; tell_car(Car.listener, 6, 0); p.settle(1000); check("another app takes the sound while hidden: not at once", Car.exited is None, Car.exited)
     check("the connection is closed after about 8 s", until(lambda: logged("the connection is over: 1"), 12000) and 7900 <= now - t <= 10000, (now - t, the_log()[-600:]))
-    p.settle(20000); check("the program stays: hidden, it never ends by itself", Car.exited is None and not logged("the app ends") and mark() == b"00" and shown() is None, (Car.exited, mark(), the_log()[-600:]))
+    p.settle(20000); check("the program stays: hidden, it never ends by itself", Car.exited is None and mark() == b"00" and shown() is None, (Car.exited, mark(), the_log()[-600:]))
 
 
 REFUSED = "[sound] asked the car for its sound: 1, it is another's"
@@ -1804,14 +1799,14 @@ def story_wish():
     each time after it had ended itself, and Android Auto+ did not get the sound"""
     p = film_on() if FILMS else joined(); p.settings(background=1); p.audio(1000); place(2); p.audio(1000)
     for _ in range(3): aa_says(REFUSED); p.audio(2000)
-    check("the sound goes on", Car.exited is None and loud(peaks(now - 300)) and not logged("the app ends"), (Car.exited, peaks(now - 300)[:9]))
+    check("the sound goes on", Car.exited is None and loud(peaks(now - 300)), (Car.exited, peaks(now - 300)[:9]))
     n = len(p.of(7)); place(4); check("back: the picture again", p.wait(lambda: len(p.of(7)) > n, 4000), [t for t, _ in p.got][-9:])
 
 
 def story_player_hidden_lost():
     """background=0, or NordJar: hidden, and another app takes the sound"""
     p = film_on() if FILMS else joined(); p.audio(1000); place(2); p.settle(500); n = len(p.of(8)); p.settle(4000); check("hidden with the sound still ours: it stays", Car.exited is None and n >= 1, Car.exited)
-    tell_car(Car.listener, 6, 0); p.settle(30000); check("another's, for 30 s: it stays", Car.exited is None and not logged("the app ends"), the_log()[-600:]); check("nothing left open", mark() == b"00" and shown() is None, mark())
+    tell_car(Car.listener, 6, 0); p.settle(30000); check("another's, for 30 s: it stays", Car.exited is None, the_log()[-600:]); check("nothing left open", mark() == b"00" and shown() is None, mark())
     n, a, c = len(p.of(7)), asked(), len(p.conns); place(4); check("opened again: the phone is asked anew", p.wait(lambda: len(p.conns) > c, 5000), len(p.conns) - c)
     p.settle(300); p.stream(748, 420); p.audio(1000); check("the picture and the sound are there again", len(p.of(7)) > n and asked() > a and loud(peaks(now - 300)), (len(p.of(7)) - n, asked() - a, peaks(now - 300)[:9]))
 
@@ -1821,10 +1816,23 @@ def story_player_taken_visible():
     p = film_on(); p.audio(1000); tell_car(Car.listener, 6, 0); p.settle(5000); check("it stays", Car.exited is None and shown() is not None, Car.exited)
 
 
+def says_what_to_do():
+    return sees("Open another app, then open this one again.") and sees("Homebrew and Android Auto+ do not count.") and not sees("Close app")
+
+
+def ends_nothing(p, first="No car sound"):
+    """a touch where the button was, and one on the words: the app runs on and the picture stays"""
+    x, y = where(first); n = len(p.of(8)); tap(int(x), int(y) + 85); p.settle(300)
+    check("a touch where the button was ends nothing", Car.exited is None and len(p.of(8)) == n, (Car.exited, the_log()[-900:]))
+    tap_on("Open another app"); p.settle(300)
+    check("nor does one on the words, and the picture stays", Car.exited is None and len(p.of(8)) == n and plane_up() and plane_up()[3] > 300, (Car.exited, the_log()[-900:]))
+
+
 def story_player_taken_kept():
-    """another app takes the sound on the screen and keeps it: after 10 s the page says so, with the button; a short word of the navigation shows nothing"""
+    """another app takes the sound on the screen and keeps it: after 10 s the page says so; a short word of the navigation shows nothing"""
     p = film_on() if FILMS else joined(); p.audio(1000); tell_car(Car.listener, 6, 0); p.audio(7000); check("7 s: no words", p.report().get("sound") == "taken" and not sees("No car sound"), (p.report(), screen()))
-    p.audio(5000); p.settle(300); check("12 s: said, with the button, and the picture goes on", sees("No car sound") and sees("Close app") and plane_up()[3] > 300, (p.report(), screen()))
+    p.audio(5000); p.settle(300); check("12 s: said, with what to do, and the picture goes on", sees("No car sound") and says_what_to_do() and plane_up()[3] > 300, (p.report(), screen()))
+    ends_nothing(p)
     if FILMS:
         p.settings(call="1"); p.audio(1000); check("not in a call of the phone", not sees("No car sound"), screen())
         p.settings(call="0"); p.audio(11000); check("and again after it", sees("No car sound"), screen())
@@ -1832,13 +1840,12 @@ def story_player_taken_kept():
 
 
 def story_player_refused():
-    """the car refuses its sound: words, and one button that ends the app"""
+    """the car refuses its sound: words, and no button"""
     Car.sound_free = False; p = film_on() if FILMS else joined(); p.audio(5000); p.settle(1000)
-    check("said, with the button", sees("No car sound") and sees("Close app"), (p.report(), screen()))
+    check("said, with what to do", sees("No car sound") and says_what_to_do(), (p.report(), screen()))
     x, y, w, h = plane_up(); check("the picture goes on, above the words", h > 300 and where("No car sound")[1] > y + h, (x, y, w, h, where("No car sound")))
     check("nothing by itself", Car.exited is None)
-    tap_on("Close app"); p.settle(200); check("the button ends the program", gone(p), the_log()[-900:])
-    check("STOP, and no decoder left", p.of(8) and mark() == b"00" and shown() is None, mark())
+    ends_nothing(p)
 
 
 def story_player_display():
@@ -2059,13 +2066,15 @@ def frames_drawn(p, ms=2000):
 def story_player_redraw():
     """the small window with a refused sound, and the controls: the page is not drawn without stop"""
     Car.sound_free = False; p = film_on(); place(3); p.wait(lambda: shown() is not None, 4000); p.frames(6); p.audio(5000); p.settle(1000)
+    check("the small window has both lines", sees("Open another app, then open this one again.") and sees("Homebrew and Android Auto+ do not count."), screen())
     show(p); p.settle(300); n = frames_drawn(p); check("at most a few pictures of the page in 2 s", n <= 12, n)
 
 
 def story_player_no_output():
     """the output cannot be opened: that is not another app's doing"""
     Car.refuse = "all"; p = film_on(); p.audio(3000); p.settle(1000)
-    check("its own words", sees("Could not open the sound output") and not sees("another app has it") and sees("Close app"), screen())
+    check("its own words", sees("Could not open the sound output") and not sees("another app has it") and says_what_to_do(), screen())
+    ends_nothing(p, "Could not open")
     check("and it is not a lost sound", Car.exited is None); place(2); p.settle(12000); check("hidden: it does not end itself", Car.exited is None, Car.exited)
 
 
