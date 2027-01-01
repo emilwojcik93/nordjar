@@ -6,18 +6,30 @@
     {
       "id": "0x000000F3",
       "name": "NordJar",
-      "version": "0.9.0",
-      "versionCode": 20,
+      "version": "0.9.1",
+      "versionCode": 21,
       "summary": "Shows an Android phone on the screen of the car. Experiment, IHU 3.0, needs the phone app. GPL-3.0.",
       "author": "emilwojcik93",
-      "url": "https://github.com/emilwojcik93/nordjar/releases/download/v0.9.0/NordJar_v0.9.0.vbf",
-      "size": 1314920,
-      "sha256": "b07d2d6a0b99017b28e07a28a9f509cd6fbccba4259483fe831afb86a87aeccb",
+      "url": "https://github.com/emilwojcik93/nordjar/releases/download/v0.9.1/NordJar_v0.9.1.vbf",
+      "size": 1314208,
+      "sha256": "350b2ae3734ac003719b0ffad47c0091263e26eaca2226adbbfcc0c32de01cc8",
       "ihu": [
         "3.0"
       ],
       "page": "README.md",
-      "changes": "CHANGELOG.md"
+      "changes": "CHANGELOG.md",
+      "versions": [
+        {
+          "version": "0.9.0",
+          "versionCode": 20,
+          "url": "https://github.com/emilwojcik93/nordjar/releases/download/v0.9.0/NordJar_v0.9.0.vbf",
+          "size": 1314920,
+          "sha256": "b07d2d6a0b99017b28e07a28a9f509cd6fbccba4259483fe831afb86a87aeccb",
+          "ihu": [
+            "3.0"
+          ]
+        }
+      ]
     }
   ]
 }
